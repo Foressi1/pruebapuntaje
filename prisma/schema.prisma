@@ -1,0 +1,124 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// ----------------- MÓDULO BLACKLIST -----------------
+
+model BlacklistEntry {
+  id            Int      @id @default(autoincrement())
+  characterName String
+  type          String
+  reason        String
+  endDate       String?
+  createdAt     DateTime @default(now())
+  addedBy       String
+}
+model BlacklistChannel {
+  id        Int    @id @default(autoincrement())
+  guildId   String // ID del servidor
+  channelId String // ID del canal donde se mostrará
+  messageId String // ID del mensaje Embed que el bot editará automáticamente
+}
+
+// --------------- MÓDULO CORTES SEMANALES ---------------
+
+model FactionConfig {
+  id              Int    @id @default(autoincrement())
+  guildId         String
+  roleId          String
+  threadChannelId String
+}
+
+model CortesConfig {
+  id                 Int     @id @default(autoincrement())
+  guildId            String  @unique
+  weeklyChannelId    String?
+  weeklyMessageId    String?
+  monthlyChannelId   String?
+  monthlyMessageId   String?
+  scheduleDay        Int?
+  scheduleHour       String?
+}
+
+// --------------- MÓDULO SUPERVISORES ---------------
+
+model SupervisorConfig {
+  id      Int    @id @default(autoincrement())
+  guildId String @unique
+  roleId  String
+}
+
+model FactionRegistry {
+  id                   Int    @id @default(autoincrement())
+  roleId               String @unique
+  name                 String
+  guildId              String? 
+  infractionsChannelId String? // <-- NUEVO: ID del canal de infracciones en su propio server
+  jails                Int    @default(0)
+  bans                 Int    @default(0)
+  strikes              Int    @default(0)
+  warnings             Int    @default(0)
+}
+
+model ServerMemberRole {
+  guildId String @id
+  roleId  String
+}
+
+model PanelSancionesConfig {
+  guildId            String  @id
+  miembrosChannelId  String?
+  miembrosMessageId  String?
+  faccionesChannelId String?
+  faccionesMessageId String?
+}
+
+model CuestionarioConfig {
+  guildId         String @id
+  respuestasCanal String
+}
+
+model SeccionCuestionario {
+  id         Int                    @id @default(autoincrement())
+  guildId    String
+  orden      Int
+  nombre     String
+  textoIntro String?                
+  preguntas  PreguntaCuestionario[]
+}
+
+model PreguntaCuestionario {
+  id        Int                 @id @default(autoincrement())
+  seccionId Int
+  orden     Int
+  pregunta  String              
+  seccion   SeccionCuestionario @relation(fields: [seccionId], references: [id], onDelete: Cascade)
+}
+
+model PanelLideresConfig {
+  id        Int    @id @default(autoincrement())
+  guildId   String
+  channelId String
+  messageId String
+  tipo      String // "general" o "especifico"
+}
+
+model VerificationSticky {
+  channelId     String  @id
+  lastMessageId String?
+}
+
+model NameChangeConfig {
+  guildId   String @id
+  channelId String
+}
+
+model BotStaff {
+  userId String @id
+  nivel  String // "encargado", "supervisor_superior", "supervisor"
+}
